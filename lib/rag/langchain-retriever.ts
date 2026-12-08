@@ -127,7 +127,7 @@ async function getIndex(): Promise<IndexedChunk[]> {
 
 export async function retrieveRelevantDocuments(
   query: string,
-  topK = 4,
+  topK = 8,
 ): Promise<Document[]> {
   const [embeddings, chunks] = await Promise.all([getEmbeddingsClient(), getIndex()]);
   const queryEmbedding = await embeddings.embedQuery(query);

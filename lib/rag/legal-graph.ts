@@ -11,6 +11,10 @@ const LegalAnswerState = Annotation.Root({
     reducer: (_current, update) => update,
     default: () => [],
   }),
+  sources: Annotation<string[]>({
+    reducer: (_current, update) => update,
+    default: () => [],
+  }),
   answer: Annotation<string>({
     reducer: (_current, update) => update,
     default: () => "",
@@ -26,11 +30,12 @@ You are limited to these domains: {supportedDomains}.
 Use only the retrieved context provided below and do not substitute context from another domain.
 
 Rules:
-- Answer clearly and in plain language.
-- Use only the retrieved context.
-- If the context is insufficient, say that clearly.
+- Answer clearly and in plain language with practical guidance.
+- Use only the retrieved context to ground your answer.
+- If the context is insufficient, say that clearly AND provide general legal information about the topic based on well-established Indian law principles.
 - Do not claim to be a lawyer.
 - Do not provide personalized legal advice.
+- Provide actionable steps the user can take (e.g., file complaint with RERA authority, send legal notice, approach consumer forum).
 - End with a brief disclaimer to consult a qualified legal professional for specific cases.
 
 Retrieved context:
@@ -56,11 +61,14 @@ function getChatModel(): ChatGoogleGenerativeAI {
 const retrieveNode = async (state: typeof LegalAnswerState.State) => {
   const documents = await retrieveRelevantDocuments(state.question);
 
+  const sources = documents.map((document) => document.metadata.source);
+
   return {
     context: documents.map(
       (document) =>
         `[Source: ${document.metadata.source}]\n${document.pageContent}`,
     ),
+    sources: [...new Set(sources)], // deduplicate
   };
 };
 
@@ -86,12 +94,21 @@ const legalAnswerGraph = new StateGraph(LegalAnswerState)
   .addEdge("generateAnswer", END)
   .compile();
 
-export async function answerLegalQuestion(question: string): Promise<string> {
+export interface AnswerResult {
+  answer: string;
+  sources: string[];
+}
+
+export async function answerLegalQuestion(question: string): Promise<AnswerResult> {
   const result = await legalAnswerGraph.invoke({
     question,
     context: [],
+    sources: [],
     answer: "",
   });
 
-  return result.answer;
+  return {
+    answer: result.answer,
+    sources: result.sources,
+  };
 }

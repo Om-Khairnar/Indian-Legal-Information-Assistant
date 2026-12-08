@@ -5,7 +5,10 @@ type ChatRequestBody = {
   message?: string;
 };
 
-type ChatResponseBody = { message: string };
+type ChatResponseBody = {
+  message: string;
+  sources?: string[];
+};
 
 type ErrorResponseBody = {
   error: string;
@@ -29,9 +32,9 @@ export async function POST(
   }
 
   try {
-    const answer = await answerLegalQuestion(message);
+    const { answer, sources } = await answerLegalQuestion(message);
 
-    return NextResponse.json({ message: answer });
+    return NextResponse.json({ message: answer, sources });
   } catch (error) {
     console.error("Chat API error:", error);
 
