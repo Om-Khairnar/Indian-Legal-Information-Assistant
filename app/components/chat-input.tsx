@@ -177,7 +177,7 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
 
             {/* Hint text */}
             <p className="mt-3 text-center text-sm text-muted/60">
-              Press <kbd className="px-2 py-0.5 rounded bg-muted/30 font-mono text-xs mx-1">Enter</kbd> to send, <kbd className="px-2 py-0.5 rounded bg-muted/30 font-mono text-xs mx-1">Shift+Enter</kbd> for new line
+              Presss <kbd className="px-2 py-0.5 rounded bg-muted/30 font-mono text-xs mx-1">Enter</kbd> to send, <kbd className="px-2 py-0.5 rounded bg-muted/30 font-mono text-xs mx-1">Shift+Enter</kbd> for new line
             </p>
           </div>
         </div>
