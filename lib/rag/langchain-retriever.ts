@@ -22,9 +22,12 @@ type CachedIndex = {
   chunks: IndexedChunk[];
 };
 
-const CACHE_DIR = path.join(process.cwd(), ".rag-cache");
-const CACHE_FILE = path.join(CACHE_DIR, "langchain-index.json");
 const CACHE_VERSION = 1;
+
+// Use /tmp on Vercel (serverless) for writable filesystem, otherwise use .rag-cache in project
+const isVercel = process.env.VERCEL === "1";
+const CACHE_DIR = isVercel ? "/tmp/.rag-cache" : path.join(process.cwd(), ".rag-cache");
+const CACHE_FILE = path.join(CACHE_DIR, "langchain-index.json");
 
 function getEmbeddingsClient(): GoogleGenerativeAIEmbeddings {
   const apiKey = process.env.GOOGLE_API_KEY ?? process.env.GEMINI_API_KEY;

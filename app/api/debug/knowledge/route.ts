@@ -14,18 +14,21 @@ type ErrorResponse = {
   error: string;
 };
 
+function jsonResponse(data: KnowledgeDebugResponse | ErrorResponse, status = 200): NextResponse<KnowledgeDebugResponse | ErrorResponse> {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 export async function GET(): Promise<
   NextResponse<KnowledgeDebugResponse | ErrorResponse>
 > {
   try {
     const summary = await getKnowledgeDebugSummary();
-    return NextResponse.json(summary);
+    return jsonResponse(summary);
   } catch (error) {
     console.error("Knowledge debug API error:", error);
-
-    return NextResponse.json(
-      { error: "Failed to inspect knowledge documents" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to inspect knowledge documents" }, 500);
   }
 }
