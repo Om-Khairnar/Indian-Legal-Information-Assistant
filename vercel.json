@@ -4,13 +4,6 @@
       "maxDuration": 60
     }
   },
-  "build": {
-    "env": {
-      "GEMINI_API_KEY": "@gemini-api-key",
-      "GEMINI_MODEL": "gemini-2.5-flash",
-      "GEMINI_EMBEDDING_MODEL": "gemini-embedding-001"
-    }
-  },
   "headers": [
     {
       "source": "/api/(.*)",
