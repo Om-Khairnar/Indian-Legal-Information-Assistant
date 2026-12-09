@@ -9,6 +9,7 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
+  timestamp: number;
 };
 
 const initialMessages: Message[] = [
@@ -18,6 +19,7 @@ const initialMessages: Message[] = [
     content:
       "Namaste! I'm your **Indian Legal Information Assistant**. I answer questions using the Property, Consumer, and Employment law documents in my knowledge base.\n\n**What I can help with:**\n- **Property**: RERA, sale deeds, registration, land revenue, stamp duty, housing societies\n- **Consumer**: E-commerce refunds, defective products, unfair trade practices, mediation\n- **Employment**: Unpaid wages, wrongful termination, POSH, shops act, industrial disputes\n\n**Disclaimer**: I provide general legal information only, not legal advice. Consult a qualified lawyer for your specific situation.",
     sources: [],
+    timestamp: Date.now(),
   },
 ];
 
@@ -38,10 +40,12 @@ export function Chat() {
   }, [messages]);
 
   async function handleSend(content: string) {
+    const now = Date.now();
     const userMessage: Message = {
       id: crypto.randomUUID(),
       role: "user",
       content,
+      timestamp: now,
     };
 
     setMessages((current) => [...current, userMessage]);
@@ -65,6 +69,7 @@ export function Chat() {
         role: "assistant",
         content: data.message ?? "No response generated.",
         sources: data.sources,
+        timestamp: Date.now(),
       };
 
       setMessages((current) => [...current, assistantMessage]);
@@ -76,6 +81,7 @@ export function Chat() {
           error instanceof Error
             ? `Sorry, something went wrong: ${error.message}`
             : "Sorry, something went wrong. Please try again.",
+        timestamp: Date.now(),
       };
 
       setMessages((current) => [...current, assistantMessage]);
@@ -170,6 +176,7 @@ export function Chat() {
               content={message.content}
               sources={message.sources}
               isStreaming={idx === messages.length - 1 && message.role === "assistant" && isSending}
+              timestamp={message.timestamp}
             />
           ))}
 
@@ -178,6 +185,7 @@ export function Chat() {
               role="assistant"
               content=""
               isStreaming={true}
+              timestamp={Date.now()}
             />
           )}
 

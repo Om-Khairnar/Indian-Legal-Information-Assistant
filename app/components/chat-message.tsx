@@ -7,9 +7,10 @@ type ChatMessageProps = {
   content: string;
   sources?: string[];
   isStreaming?: boolean;
+  timestamp?: number;
 };
 
-export function ChatMessage({ role, content, sources, isStreaming }: ChatMessageProps) {
+export function ChatMessage({ role, content, sources, isStreaming, timestamp }: ChatMessageProps) {
   const isUser = role === "user";
 
   return (
@@ -95,12 +96,13 @@ export function ChatMessage({ role, content, sources, isStreaming }: ChatMessage
           )}
         </div>
 
-        <p className="mt-1.5 text-xs text-muted/70 text-right">{formatTime(new Date())}</p>
+        <p className="mt-1.5 text-xs text-muted/70 text-right">{timestamp ? formatTime(new Date(timestamp)) : ""}</p>
       </div>
     </div>
   );
 }
 
 function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  // Use a fixed locale to ensure consistent formatting between server and client
+  return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
 }
