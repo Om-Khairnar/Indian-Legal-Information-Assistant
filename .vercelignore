@@ -1,0 +1,13 @@
+# Exclude large PDF files from Vercel deployment (exceeds 50MB limit)
+knowledge/
+*.pdf
+
+# Exclude node_modules and build artifacts
+node_modules/
+.next/
+.vercel
+
+# Exclude dev files
+.env*
+.git/
+.github/

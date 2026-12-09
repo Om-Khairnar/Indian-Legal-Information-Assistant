@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 
 # rag embedding cache
-.rag-cache/
+# .rag-cache/  -- COMMITTED for Vercel deployment (pre-computed embeddings)
 
 # vercel
 .vercel

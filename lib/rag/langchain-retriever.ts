@@ -24,10 +24,25 @@ type CachedIndex = {
 
 const CACHE_VERSION = 1;
 
-// Use /tmp on Vercel (serverless) for writable filesystem, otherwise use .rag-cache in project
 const isVercel = process.env.VERCEL === "1";
-const CACHE_DIR = isVercel ? "/tmp/.rag-cache" : path.join(process.cwd(), ".rag-cache");
-const CACHE_FILE = path.join(CACHE_DIR, "langchain-index.json");
+const PROJECT_CACHE_DIR = path.join(process.cwd(), ".rag-cache");
+const PROJECT_CACHE_FILE = path.join(PROJECT_CACHE_DIR, "langchain-index.json");
+const VERCEL_CACHE_DIR = "/tmp/.rag-cache";
+const VERCEL_CACHE_FILE = path.join(VERCEL_CACHE_DIR, "langchain-index.json");
+
+async function getCacheFile(): Promise<string> {
+  try {
+    await fs.stat(PROJECT_CACHE_FILE);
+    return PROJECT_CACHE_FILE;
+  } catch {
+    return isVercel ? VERCEL_CACHE_FILE : PROJECT_CACHE_FILE;
+  }
+}
+
+async function getCacheDir(): Promise<string> {
+  const file = await getCacheFile();
+  return path.dirname(file);
+}
 
 function getEmbeddingsClient(): GoogleGenerativeAIEmbeddings {
   const apiKey = process.env.GOOGLE_API_KEY ?? process.env.GEMINI_API_KEY;
@@ -73,7 +88,8 @@ function cosineSimilarity(a: number[], b: number[]): number {
 
 async function loadCache(): Promise<CachedIndex | null> {
   try {
-    const raw = await fs.readFile(CACHE_FILE, "utf-8");
+    const cacheFile = await getCacheFile();
+    const raw = await fs.readFile(cacheFile, "utf-8");
     return JSON.parse(raw) as CachedIndex;
   } catch {
     return null;
@@ -81,11 +97,13 @@ async function loadCache(): Promise<CachedIndex | null> {
 }
 
 async function saveCache(cache: CachedIndex): Promise<void> {
-  await fs.mkdir(CACHE_DIR, { recursive: true });
-  await fs.writeFile(CACHE_FILE, JSON.stringify(cache));
+  const cacheDir = await getCacheDir();
+  const cacheFile = await getCacheFile();
+  await fs.mkdir(cacheDir, { recursive: true });
+  await fs.writeFile(cacheFile, JSON.stringify(cache));
 }
 
-async function buildIndex(): Promise<IndexedChunk[]> {
+export async function buildIndex(): Promise<IndexedChunk[]> {
   const documents = await loadLangChainDocuments();
   const sourceHash = computeSourceHash(documents);
   const cached = await loadCache();
